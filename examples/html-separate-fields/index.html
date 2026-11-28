@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adresnik: odvojena polja</title>
+</head>
+<body>
+  <!--
+    Before this works: replace pk_… with your public key (never a secret key, sk_…), and serve the file from a
+    website the key lists, for example http://localhost:3000. Opened as a file, the page is refused.
+  -->
+  <form>
+    <p><label for="street">Ulica</label> <input id="street" name="street" autocomplete="off" size="40"></p>
+    <p><label for="number">Broj</label> <input id="number" name="house_number" size="8"></p>
+    <p><label for="place">Mesto</label> <input id="place" name="settlement" size="40"></p>
+    <p><label for="municipality">Opština</label> <input id="municipality" name="municipality" size="40"></p>
+    <p><label for="city">Grad</label> <input id="city" name="city" size="40"></p>
+    <input type="hidden" id="address-id" name="address_id">
+    <button type="submit">Pošalji</button>
+  </form>
+
+  <!--
+    The visitor types into the street field. On a choice the script fills each field named here.
+    data-street names the typed field itself, so it gets the street's name alone and the number goes to its own field.
+  -->
+  <script src="https://adresnik.rs/widget/v1/adresnik.js"
+          data-key="pk_…"
+          data-input="#street"
+          data-street="#street"
+          data-house-number="#number"
+          data-settlement="#place"
+          data-municipality="#municipality"
+          data-city="#city"
+          data-language="sr-Latn"
+          data-limit="8"
+          async></script>
+  <script>
+    var street = document.getElementById("street");
+    var chosen = document.getElementById("address-id");
+    street.addEventListener("adresnik:select", function (event) {
+      // A street alone (type STREET) has no address_id: the visitor still has to give the number.
+      chosen.value = event.detail.type === "ADDRESS" ? event.detail.address_id : "";
+    });
+    // A person's change to any field the script filled makes the identifier stale. The script's own fills are not
+    // trusted events, so they do not clear it.
+    ["street", "number", "place", "municipality", "city"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", function (event) {
+        if (event.isTrusted) chosen.value = "";
+      });
+    });
+  </script>
+</body>
+</html>

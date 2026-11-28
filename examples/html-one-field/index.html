@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adresnik: one address field</title>
+</head>
+<body>
+  <!--
+    Before this works:
+    1. Replace pk_… below with your public key (never a secret key, sk_…).
+    2. Serve this file from a website the key lists, for example http://localhost:3000
+       (python3 -m http.server 3000 in this folder, with http://localhost:3000 on the key's list of websites).
+       Opened as a file, the page has no website address and the service refuses it.
+  -->
+  <form>
+    <label for="address">Address</label>
+    <input id="address" name="address" autocomplete="off" size="50">
+    <!-- The service's identifier of the chosen address, for your server; empty when a street alone was chosen. -->
+    <input type="hidden" id="address-id" name="address_id">
+    <button type="submit">Send</button>
+  </form>
+
+  <script src="https://adresnik.rs/widget/v1/adresnik.js"
+          data-key="pk_…"
+          data-input="#address"
+          data-language="en"
+          async></script>
+  <script>
+    var input = document.getElementById("address");
+    var chosen = document.getElementById("address-id");
+    // event.detail is the chosen match of POST /v1/addresses/search.
+    input.addEventListener("adresnik:select", function (event) {
+      var match = event.detail;
+      chosen.value = match.type === "ADDRESS" ? match.address_id : "";
+      console.log(match.type, match.text, match.address_id);
+    });
+    // Typing after a choice makes the stored identifier stale. The script's own fills are not trusted events.
+    input.addEventListener("input", function (event) {
+      if (event.isTrusted) chosen.value = "";
+    });
+  </script>
+</body>
+</html>
